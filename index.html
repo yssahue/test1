@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configurateur Salle — Televic Conference France</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --tcf-green: #78BE20; --tcf-navy: #1A2E45; --tcf-dark: #0D1920;
+    --televic: #78BE20; --lumens: #0066B3; --lea: #1A1A1A; --renkus: #1C3A6B;
+    --bg: #F4F6F9; --card: #FFFFFF; --border: #DDE3ED;
+    --text: #1E293B; --muted: #64748B; --light-green: #F0F7E6;
+  }
+  body { font-family: Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
+  .header { background: var(--tcf-dark); border-top: 4px solid var(--tcf-green); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .hb { display: flex; align-items: baseline; gap: 5px; }
+  .hb span { color: #fff; font-size: 13px; }
+  .hb .g { color: var(--tcf-green); font-weight: 700; }
+  .ht { color: #fff; font-size: 15px; font-weight: 700; }
+  .hs { color: #78A0C0; font-size: 11px; margin-top: 1px; }
+  .layout { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 56px); }
+  .sidebar { background: var(--card); border-right: 1px solid var(--border); padding: 18px; overflow-y: auto; }
+  .main { padding: 18px; overflow-y: auto; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+  .card-head { background: var(--tcf-navy); color: #fff; padding: 9px 14px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; display: flex; align-items: center; gap: 7px; }
+  .card-head .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tcf-green); flex-shrink: 0; }
+  .card-body { padding: 14px; }
+  .form-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .form-label .val { color: var(--tcf-green); font-size: 14px; font-weight: 700; }
+  .form-group { margin-bottom: 14px; }
+  input[type=range] { width: 100%; height: 4px; appearance: none; background: var(--border); border-radius: 2px; outline: none; cursor: pointer; accent-color: var(--tcf-green); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--tcf-green); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer; }
+  .sys-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sys-opt { border: 1.5px solid var(--border); border-radius: 7px; padding: 10px 10px 9px; cursor: pointer; background: #fff; text-align: left; transition: all .15s; }
+  .sys-opt:hover { border-color: var(--tcf-green); background: var(--light-green); }
+  .sys-opt.active { border-color: var(--tcf-green); background: var(--light-green); box-shadow: 0 0 0 2px rgba(120,190,32,.2); }
+  .sys-opt-name { font-size: 12px; font-weight: 700; color: var(--tcf-navy); margin-bottom: 3px; }
+  .sys-opt.active .sys-opt-name { color: #3A7010; }
+  .sys-opt-sub { font-size: 10px; color: var(--muted); line-height: 1.3; }
+  .toggle-row { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .toggle-btn { flex: 1; padding: 7px 6px; font-size: 11.5px; font-weight: 500; cursor: pointer; background: #fff; border: none; color: var(--muted); transition: all .15s; text-align: center; line-height: 1.4; }
+  .toggle-btn.active { background: var(--tcf-navy); color: #fff; }
+  .info-box { border-radius: 6px; padding: 8px 12px; font-size: 11px; line-height: 1.6; margin-top: 10px; }
+  .info-box.green { background: var(--light-green); border: 1px solid #C8DFB0; color: #3A6B10; }
+  .info-box.amber { background: #FEF9E7; border: 1px solid #E5C97B; color: #7A5100; }
+  .summary-bar { background: var(--tcf-navy); border-radius: 8px; padding: 12px 18px; margin-bottom: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .sl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #78A0C0; margin-bottom: 2px; }
+  .sv { font-size: 17px; font-weight: 700; color: var(--tcf-green); line-height: 1; }
+  .ss { font-size: 10px; color: #9EB8D0; margin-top: 2px; }
+  .bom-row { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 5px; }
+  .bom-row:hover { background: var(--bg); }
+  .bom-sub { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 6px; margin-top: 6px; }
+  .bom-grand { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 8px; align-items: center; padding: 12px 16px; background: var(--tcf-navy); border-radius: 8px; }
+  .brand-pill { font-size: 9px; font-weight: 700; color: #fff; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+  .bref { font-size: 12.5px; font-weight: 500; color: var(--text); }
+  .bqty { font-size: 12px; color: var(--muted); width: 24px; text-align: center; }
+  .bup { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .btot { font-size: 12.5px; font-weight: 700; text-align: right; white-space: nowrap; min-width: 90px; }
+  .sys-diagram { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sys-box { padding: 4px 11px; border-radius: 5px; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .sys-arr { color: var(--muted); font-size: 13px; }
+  .opt-note { border-left: 3px solid #B87600; background: #FEF5E0; padding: 7px 12px; border-radius: 0 5px 5px 0; font-size: 11.5px; color: #5A3800; margin-top: 8px; line-height: 1.5; }
+  @media (max-width: 780px) {
+    .layout { grid-template-columns: 1fr; }
+    .summary-bar { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="hb"><span>televic conference</span><span class="g">FRANCE</span></div>
+    <div class="hs">Configurateur de salle — BU Conférence Île-de-France</div>
+  </div>
+  <div class="ht">Configurateur Salle de Conférence</div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+
+  <div class="card">
+    <div class="card-head"><div class="dot"></div>Participants</div>
+    <div class="card-body">
+      <div class="form-group" style="margin-bottom:0">
+        <div class="form-label">Nombre de postes <span class="val" id="lbl-p">10</span></div>
+        <input type="range" min="1" max="60" value="10" id="sl-p" oninput="update()">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px"><span>1</span><span>30</span><span>60</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="dot"></div>Système de conférence Televic</div>
+    <div class="card-body">
+      <div class="sys-selector">
+        <button class="sys-opt active" data-sys="dcerno" onclick="setSystem('dcerno')">
+          <div class="sys-opt-name">D-CERNO</div>
+          <div class="sys-opt-sub">Filaire · Discuss / Decide</div>
+        </button>
+        <button class="sys-opt" data-sys="go" onclick="setSystem('go')">
+          <div class="sys-opt-name">Confidea GO G4</div>
+          <div class="sys-opt-sub">Sans fil · Nomade · Discussion</div>
+        </button>
+        <button class="sys-opt" data-sys="flex_g4" onclick="setSystem('flex_g4')">
+          <div class="sys-opt-name">Confidea FLEX G4</div>
+          <div class="sys-opt-sub">Sans fil · Vote · Badge · ID</div>
+        </button>
+        <button class="sys-opt" data-sys="plixus" onclick="setSystem('plixus')">
+          <div class="sys-opt-name">Confidea FLEX</div>
+          <div class="sys-opt-sub">Plixus AE-R · IP · Conseil</div>
+        </button>
+      </div>
+      <div id="sys-info"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="dot" style="background:var(--lumens)"></div>Caméras Lumens</div>
+    <div class="card-body">
+      <div class="form-group">
+        <div class="form-label">Budget caméra</div>
+        <div class="toggle-row">
+          <button class="toggle-btn active" id="btn-std" onclick="setCam('standard')">Standard<br><span style="font-size:9px">VC-R31 / TR40</span></button>
+          <button class="toggle-btn" id="btn-prem" onclick="setCam('premium')">Premium<br><span style="font-size:9px">TR61 si ≥ 20 pers.</span></button>
+        </div>
+      </div>
+      <div class="form-label" style="margin-bottom:2px">Modèle sélectionné <span class="val" id="lbl-cam">VC-R31</span></div>
+      <div class="form-label">Quantité <span class="val" id="lbl-ncam">2 cam.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="dot" style="background:var(--renkus)"></div>Acoustique — Renkus-Heinz × LEA</div>
+    <div class="card-body">
+      <div class="form-group">
+        <div class="form-label">Surface de la salle <span class="val" id="lbl-s">60 m²</span></div>
+        <input type="range" min="20" max="200" step="5" value="60" id="sl-s" oninput="update()">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px"><span>20</span><span>100</span><span>200</span></div>
+      </div>
+      <div class="toggle-row" style="margin-bottom:10px">
+        <button class="toggle-btn active" id="btn-s1" onclick="snapSurface(60)">≤60 m²</button>
+        <button class="toggle-btn" id="btn-s2" onclick="snapSurface(80)">≤80 m²</button>
+        <button class="toggle-btn" id="btn-s3" onclick="snapSurface(120)">≤120 m²</button>
+        <button class="toggle-btn" id="btn-s4" onclick="snapSurface(160)">≤160 m²</button>
+      </div>
+      <div class="form-label">Pack recommandé <span class="val" id="lbl-audio">CS34 + 4× CX41</span></div>
+    </div>
+  </div>
+
+</aside>
+
+<main class="main">
+
+  <div class="summary-bar">
+    <div><div class="sl">Postes</div><div class="sv" id="s-p">10</div><div class="ss" id="s-sys">D-CERNO</div></div>
+    <div><div class="sl">Caméras</div><div class="sv" id="s-nc">2</div><div class="ss" id="s-cm">VC-R31</div></div>
+    <div><div class="sl">Surface</div><div class="sv" id="s-sf">60 m²</div><div class="ss" id="s-au">CS34 + 4× CX41</div></div>
+    <div><div class="sl">Total HT</div><div class="sv" id="s-tot">—</div><div class="ss">prix publics</div></div>
+  </div>
+
+  <div class="sys-diagram" id="diagram"></div>
+
+  <div class="card">
+    <div class="card-head"><div class="dot" style="background:var(--televic)"></div>Système de conférence — Televic</div>
+    <div class="card-body" id="bom-tv"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="dot" style="background:var(--lumens)"></div>Caméras & suivi — Lumens</div>
+    <div class="card-body" id="bom-lm"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="dot" style="background:var(--renkus)"></div>Sonorisation — Renkus-Heinz × LEA Professional</div>
+    <div class="card-body" id="bom-au"></div>
+  </div>
+
+  <div class="bom-grand">
+    <div></div>
+    <div class="bref" style="color:#fff;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em">Total général HT</div>
+    <div></div><div></div>
+    <div class="btot" style="color:var(--tcf-green);font-size:19px" id="grand-total">—</div>
+  </div>
+
+  <p style="font-size:10px;color:var(--muted);text-align:center;margin-top:10px;font-style:italic">
+    * Prix publics HT — VC-TR40 tarifié sur base VC-TR41. Configurateur à titre indicatif — devis sur demande : info-tcf@televic.com
+  </p>
+
+</main>
+</div>
+
+<script>
+const P = {
+  AE:1800, CSL:365, DSL:300, MIC:165,
+  WAP:3685, WAPPS:115, CHTG4:1415, CHT10:1600,
+  GO:1155, FLEXG4:1440, PLM:215,
+  PLIXUS:3890, CFLEX:900,
+  CC:1549, R31:1299, TR40:1699, TR61:2599,
+  A60:2270, A80:2680, A120:3770, A160:4710,
+};
+const BC = { televic:'#78BE20', lumens:'#0066B3', lea:'#1A1A1A', renkus:'#1C3A6B' };
+const BL = { televic:'Televic', lumens:'Lumens', lea:'LEA', renkus:'Renkus-Heinz' };
+
+let system = 'dcerno', camBudget = 'standard';
+const fmt = n => n.toLocaleString('fr-FR',{minimumFractionDigits:2}) + ' €';
+
+function setSystem(s) {
+  system = s;
+  document.querySelectorAll('.sys-opt').forEach(b => b.classList.toggle('active', b.dataset.sys === s));
+  update();
+}
+function setCam(v) {
+  camBudget = v;
+  document.getElementById('btn-std').classList.toggle('active', v==='standard');
+  document.getElementById('btn-prem').classList.toggle('active', v==='premium');
+  update();
+}
+function snapSurface(v) {
+  document.getElementById('sl-s').value = v;
+  update();
+}
+
+function pill(b) {
+  return `<span class="brand-pill" style="background:${BC[b]}">${BL[b]}</span>`;
+}
+function row(b, ref, qty, prix) {
+  return `<div class="bom-row">${pill(b)}<div class="bref">${ref}</div><div class="bqty">×${qty}</div><div class="bup">${fmt(prix)}</div><div class="btot" style="color:var(--tcf-navy)">${fmt(qty*prix)}</div></div>`;
+}
+function sub(label, total, col) {
+  return `<div class="bom-sub" style="background:${col}15;border:1px solid ${col}40">
+    <div></div><div class="bref" style="color:${col};font-weight:700;font-size:12px">${label}</div>
+    <div></div><div></div><div class="btot" style="color:${col};font-size:13px">${fmt(total)}</div>
+  </div>`;
+}
+
+function update() {
+  const participants = +document.getElementById('sl-p').value;
+  const surface = +document.getElementById('sl-s').value;
+
+  document.getElementById('lbl-p').textContent = participants;
+  document.getElementById('lbl-s').textContent = surface + ' m²';
+
+  // Cameras
+  const nCams = 2 * Math.ceil(participants / 10);
+  let camModel, camPrice;
+  if (participants <= 10) { camModel = 'VC-R31'; camPrice = P.R31; }
+  else if (participants >= 20 && camBudget === 'premium') { camModel = 'VC-TR61'; camPrice = P.TR61; }
+  else { camModel = 'VC-TR40'; camPrice = P.TR40; }
+  document.getElementById('lbl-cam').textContent = camModel;
+  document.getElementById('lbl-ncam').textContent = nCams + ' cam.';
+
+  // Audio
+  let audioLabel, audioTotal, audioRows;
+  if (surface <= 60) {
+    audioLabel='CS34 + 4× CX41'; audioTotal=P.A60;
+    audioRows=[{b:'lea',ref:'Connect Series CS34 (30W×4)',qty:1,prix:890},{b:'renkus',ref:'CX41 (enceinte coaxiale 4")',qty:4,prix:295},{b:'renkus',ref:'UBRKT/CF41B (support mural)',qty:4,prix:50}];
+  } else if (surface <= 80) {
+    audioLabel='CS124 + 2× CX61'; audioTotal=P.A80;
+    audioRows=[{b:'lea',ref:'Connect Series CS124 (120W×4)',qty:1,prix:1310},{b:'renkus',ref:'CX61 (enceinte 6.5" 120W)',qty:2,prix:490},{b:'renkus',ref:'Support CX61',qty:2,prix:50}];
+  } else if (surface <= 120) {
+    audioLabel='CS164 + 2× UBX-4'; audioTotal=P.A120;
+    audioRows=[{b:'lea',ref:'Connect Series CS164 (160W×4)',qty:1,prix:1810},{b:'renkus',ref:'UBX-4 (colonne 4HP, portée 15m)',qty:2,prix:980}];
+  } else {
+    audioLabel='CS354 + 2× UBX-8'; audioTotal=P.A160;
+    audioRows=[{b:'lea',ref:'Connect Series CS354 (350W×4)',qty:1,prix:2750},{b:'renkus',ref:'UBX-8 (colonne 8HP, portée 30m)',qty:2,prix:980}];
+  }
+  document.getElementById('lbl-audio').textContent = audioLabel;
+
+  // Surface buttons
+  ['s1','s2','s3','s4'].forEach(id=>document.getElementById('btn-'+id).classList.remove('active'));
+  if(surface<=60) document.getElementById('btn-s1').classList.add('active');
+  else if(surface<=80) document.getElementById('btn-s2').classList.add('active');
+  else if(surface<=120) document.getElementById('btn-s3').classList.add('active');
+  else document.getElementById('btn-s4').classList.add('active');
+
+  // Televic BOM
+  let tvRows=[], tvTotal=0;
+  const add=(b,ref,qty,prix)=>{tvRows.push({b,ref,qty,prix});tvTotal+=qty*prix;};
+  let sysShortName, sysInfo='';
+
+  if (system==='dcerno') {
+    sysShortName='D-CERNO AE';
+    add('televic','D-CERNO AE (centrale)',1,P.AE);
+    add('televic','D-CERNO C SL (poste président)',1,P.CSL);
+    if(participants>1) add('televic',`D-CERNO D SL (postes délégués)`,participants-1,P.DSL);
+    add('televic','D-MIC40 SL (col de cygne)',participants,P.MIC);
+    sysInfo=`<div class="info-box green">✓ Système filaire. Option vote : passer sur D-CERNO <strong>DECIDE</strong> avec licences logicielles additionnelles.</div>`;
+  } else if (system==='go') {
+    sysShortName='Confidea WAP G4';
+    add('televic','Confidea WAP G4 (centrale)',1,P.WAP);
+    add('televic','Confidea WAP PS G4 (alimentation)',1,P.WAPPS);
+    add('televic','Confidea GO G4 (postes)',participants,P.GO);
+    add('televic','PLM401F (col de cygne)',participants,P.PLM);
+    add('televic','Confidea CHT G4 (chargeur)',1,P.CHTG4);
+    add('televic','Confidea G4 CHT10 (valise transport)',1,P.CHT10);
+    const diff=participants*(P.FLEXG4-P.GO);
+    sysInfo=`<div class="info-box amber">ℹ️ GO G4 = discussion uniquement. Pour vote / badge / identification : passer sur <strong>FLEX G4</strong> (+${fmt(diff)} pour ${participants} poste${participants>1?'s':''}).</div>`;
+  } else if (system==='flex_g4') {
+    sysShortName='Confidea WAP G4';
+    add('televic','Confidea WAP G4 (centrale)',1,P.WAP);
+    add('televic','Confidea WAP PS G4 (alimentation)',1,P.WAPPS);
+    add('televic','Confidea FLEX G4 (postes)',participants,P.FLEXG4);
+    add('televic','PLM401F (col de cygne)',participants,P.PLM);
+    add('televic','Confidea CHT G4 (chargeur)',1,P.CHTG4);
+    add('televic','Confidea G4 CHT10 (valise transport)',1,P.CHT10);
+    const saving=participants*(P.FLEXG4-P.GO);
+    sysInfo=`<div class="info-box green">✓ FLEX G4 : vote électronique, identification badge NFC/Bluetooth. Vs GO G4 : +${fmt(saving)} pour ${participants} poste${participants>1?'s':''}.</div>`;
+  } else {
+    sysShortName='Plixus AE-R';
+    add('televic','Plixus AE-R (centrale IP)',1,P.PLIXUS);
+    add('televic','Confidea FLEX (postes)',participants,P.CFLEX);
+    add('televic','PLM401F (col de cygne)',participants,P.PLM);
+    sysInfo=`<div class="info-box green">✓ Architecture réseau IP modulaire. Vote électronique et badge NFC/Bluetooth natifs. Evolutif sans limite de postes.</div>`;
+  }
+  document.getElementById('sys-info').innerHTML = sysInfo;
+
+  // Lumens BOM
+  const lmRows=[
+    {b:'lumens',ref:'CAM CONNECT (logiciel suivi caméra)',qty:1,prix:P.CC},
+    {b:'lumens',ref:`${camModel} (caméra auto-tracking)`,qty:nCams,prix:camPrice},
+  ];
+  const lmTotal = P.CC + nCams*camPrice;
+  const camNote = participants>=20 && camBudget==='standard'
+    ? `<div class="opt-note">💡 Budget Premium : passer sur VC-TR61 (${fmt(P.TR61)}/cam) pour qualité broadcast — économie vs TR61 : ${fmt(nCams*(P.TR61-camPrice))} de différence pour ${nCams} caméras.</div>` : '';
+
+  // Audio note
+  const audioNote = surface>160
+    ? `<div class="opt-note">⚠️ Salle > 160 m² : prévoir caisson de basse CX118-S + étude acoustique complémentaire.</div>` : '';
+
+  // Grand total
+  const grand = tvTotal + lmTotal + audioTotal;
+
+  // Render
+  document.getElementById('bom-tv').innerHTML = tvRows.map(r=>row(r.b,r.ref,r.qty,r.prix)).join('') + sub('Sous-total Televic',tvTotal,'#78BE20');
+  document.getElementById('bom-lm').innerHTML = lmRows.map(r=>row(r.b,r.ref,r.qty,r.prix)).join('') + sub('Sous-total Lumens',lmTotal,'#0066B3') + camNote;
+  document.getElementById('bom-au').innerHTML = audioRows.map(r=>row(r.b,r.ref,r.qty,r.prix)).join('') + sub('Sous-total audio',audioTotal,'#1C3A6B') + audioNote;
+
+  // Summary
+  const sysNames={dcerno:'D-CERNO',go:'Confidea GO G4',flex_g4:'Confidea FLEX G4',plixus:'Plixus + FLEX'};
+  document.getElementById('s-p').textContent = participants;
+  document.getElementById('s-sys').textContent = sysNames[system];
+  document.getElementById('s-nc').textContent = nCams;
+  document.getElementById('s-cm').textContent = camModel;
+  document.getElementById('s-sf').textContent = surface + ' m²';
+  document.getElementById('s-au').textContent = audioLabel;
+  document.getElementById('s-tot').textContent = fmt(grand).replace(' €','');
+  document.getElementById('grand-total').textContent = fmt(grand);
+
+  // Diagram
+  const postLabel = {dcerno:`D SL ×${participants}`,go:`GO G4 ×${participants}`,flex_g4:`FLEX G4 ×${participants}`,plixus:`FLEX ×${participants}`}[system];
+  document.getElementById('diagram').innerHTML =
+    `<div class="sys-box" style="background:#1A2E45">${sysShortName}</div><div class="sys-arr">→</div>
+     <div class="sys-box" style="background:var(--televic)">${postLabel}</div><div class="sys-arr">→</div>
+     <div class="sys-box" style="background:var(--lumens)">CAM CONNECT</div><div class="sys-arr">→</div>
+     <div class="sys-box" style="background:var(--lumens)">${camModel} ×${nCams}</div><div class="sys-arr">→</div>
+     <div class="sys-box" style="background:var(--lea)">${audioLabel.split('+')[0].trim()}</div>`;
+}
+
+update();
+</script>
+</body>
+</html>
